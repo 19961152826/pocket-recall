@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ed">
+<title>口袋复习卡 · Pocket Recall</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ed;--surface:#fffef8;--ink:#1d342e;--mute:#536861;--line:#cbd3c6;--green:#205243;--mint:#e4efdf;--amber:#f4b477;font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.6}
+main,header,footer{width:min(920px,calc(100% - 36px));margin:auto}
+header{padding:24px 0 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.04em}
+.brand svg{width:32px;height:32px}
+.offline{font-size:.79rem;color:var(--mute);font-weight:650}
+.offline:before{content:"";display:inline-block;vertical-align:1px;background:#42714f;width:7px;height:7px;border-radius:100%;margin-right:6px}
+main{padding:clamp(26px,5vw,62px) 0 34px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:28px}
+.kicker,.tag,.counter{font:700 .72rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.13em;color:var(--mute)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,6vw,3.35rem);line-height:1.2;letter-spacing:-.055em;margin:8px 0}
+.intro p{color:var(--mute);font-size:.95rem}
+button{font:inherit;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:11px;color:var(--ink);padding:10px 17px;min-height:44px;transition:background-color .12s,transform .12s}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a24918;outline-offset:3px}
+.add,.secondary{background:var(--surface);border-color:var(--line)}
+.add{white-space:nowrap}
+.primary{background:var(--green);color:white}
+button.primary:hover{background:#173e31}
+.add:hover,.secondary:hover{background:#eaf0e4}
+button:disabled{opacity:.48;cursor:default}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.43fr);gap:18px;align-items:start}
+.card,.summary{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:clamp(20px,3.5vw,33px)}
+.card{position:relative;box-shadow:0 5px 0 -2px #e6e9dc,0 6px 0 -2px #c3ccb9;display:flex;min-height:314px;flex-direction:column;isolation:isolate;overflow:hidden}
+.card:before{content:"";position:absolute;right:-45px;top:-45px;width:136px;height:136px;background:repeating-linear-gradient(135deg,transparent 0 7px,#dde6d8 7px 9px);border-radius:100%;z-index:-1}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.tag{color:#315945;background:var(--mint);padding:5px 10px;border-radius:30px;font-size:.72rem;letter-spacing:.06em}
+.card h2{font-size:clamp(1.3rem,3vw,1.76rem);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.answer{background:#f0f5e9;border-left:3px solid #76a075;border-radius:0 9px 9px 0;padding:12px 16px;margin:16px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.answer b{display:block;font-size:.77rem;color:#456249;margin-bottom:4px}
+.actions{margin-top:auto;padding-top:23px;display:flex;gap:8px;flex-wrap:wrap}
+.summary h2{margin:7px 0 8px;font-size:1.18rem}
+.numbers{display:flex;align-items:baseline;gap:7px;color:var(--mute)}
+.numbers strong{font-size:2.3rem;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.track{background:#e8ecdf;height:8px;border-radius:20px;margin:15px 0 8px;overflow:hidden}
+#bar{display:block;background:#59805a;height:100%;width:0}
+.small{font-size:.85rem;color:var(--mute)}
+.reset{padding:6px 0;background:none;color:#345f4f;text-decoration:underline;text-underline-offset:4px}
+hr{border:0;border-top:1px solid var(--line);margin:19px 0 8px}
+footer{padding:17px 0 26px;color:var(--mute);border-top:1px solid var(--line);font-size:.8rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dialog{border:1px solid var(--line);padding:24px;border-radius:16px;color:var(--ink);background:var(--surface);width:min(450px,calc(100% - 32px));max-height:90vh;overflow:auto}
+.dialog::backdrop{background:#15291f66}
+.dialog h2{margin:4px 0 13px}
+label{display:block;font-weight:700;margin:12px 0 5px}
+textarea{font:inherit;color:var(--ink);width:100%;border:1px solid #a6b1a3;background:#fff;border-radius:8px;padding:9px;resize:vertical}
+.notice{font-size:.85rem;color:#854002;background:#fff1d8;padding:8px 12px;border-radius:8px;margin-bottom:10px}
+#message{margin:12px 0 0;color:#345f4f;font-size:.86rem}
+#message:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:660px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-wrap:wrap;gap:13px;margin-bottom:16px}.summary{padding:17px 20px}.card{min-height:285px}main{padding-top:24px}header{padding-top:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#205243"/><path d="M11 10h15v19H11z" stroke="#E3EFDE" stroke-width="2.5" transform="rotate(-10 18 20)"/><rect x="15" y="12" width="14" height="18" rx="2" fill="#F4B477"/><path d="M18 18h8m-8 4h6" stroke="#354D39" stroke-width="2" stroke-linecap="round"/></svg>口袋复习卡</div><span class="offline">离线可用</span></header>
+<main>
+<div class="intro"><div><div class="kicker">POCKET RECALL</div><h1>随手复习</h1><p>先回想，再翻卡。把还没记牢的留到下一次。</p></div><button class="add" id="new">＋ 添加卡片</button></div>
+<p class="notice" id="warning" role="status" hidden></p>
+<div class="layout">
+<section class="card" aria-label="复习卡"><div class="top"><span class="tag" id="tag"></span><span class="counter" id="counter"></span></div><h2 id="question" tabindex="-1"></h2>
+<div class="answer" id="answerbox" hidden><b>参考答案</b><span id="answer"></span></div>
+<div class="actions"><button class="primary" id="reveal">查看答案</button><button class="secondary" id="again" hidden>再练一次</button><button class="primary" id="learned" hidden>记住了 ✓</button><button class="primary" id="restart" hidden>开始新一轮</button></div></section>
+<aside class="summary"><div class="kicker">PROGRESS</div><h2>本轮进度</h2><div class="numbers"><strong id="done">0</strong><span>/ <span id="total">0</span> 张已掌握</span></div><div class="track" aria-hidden="true"><span id="bar"></span></div><p class="small" id="left"></p><hr><button class="reset" id="reset">重新复习整副卡</button></aside>
+</div>
+<p role="status" aria-live="polite" id="message"></p>
+</main>
+<footer><span>口袋复习卡 · Pocket Recall</span><span>卡片和进度仅保存在当前浏览器</span></footer>
+<dialog class="dialog" id="editor" aria-labelledby="edit-title"><form id="form"><span class="kicker">NEW CARD</span><h2 id="edit-title">添加复习卡</h2><label for="front">问题</label><textarea id="front" rows="2" maxlength="500" required placeholder="想考考自己什么？"></textarea><label for="back">答案</label><textarea id="back" rows="3" maxlength="2000" required placeholder="写下要记住的内容"></textarea><div class="actions"><button type="submit" class="primary">保存卡片</button><button type="button" class="secondary" id="cancel">取消</button></div></form></dialog>
+<dialog class="dialog" id="confirm" aria-labelledby="reset-title"><h2 id="reset-title">开始新一轮复习？</h2><p>所有卡片都会回到待复习队列。你添加的卡片会保留。</p><div class="actions"><button class="primary" id="yes">开始新一轮</button><button class="secondary" id="no" autofocus>取消</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), KEY='pocket-recall.deck.v1';
+const samples=[
+ ['什么是溶质的质量分数？','溶质质量除以溶液总质量。用百分数表示时，将所得比值乘以 100%。'],
+ ['蒸馏分离液体混合物，主要利用组分的哪种性质差异？','挥发性的差异。较易挥发的组分在平衡蒸气中的比例通常更高。'],
+ ['物质的量的国际单位是什么？','摩尔，单位符号为 mol。'],
+ ['流程图中的 P&ID 指什么？','管道和仪表流程图，用来表示设备、管道、仪表及其相互连接关系。']
+];
+function fresh(){return samples.map(([q,a])=>({q,a,tag:'课堂示例',done:false}));}
+function warn(text){$('warning').textContent=text;$('warning').hidden=false;}
+let deck=fresh(),visible=false,canSave=true;
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw!==null){
+  const s=JSON.parse(raw);
+  if(!Array.isArray(s)||s.length===0||!s.every(c=>c&&typeof c.q==='string'&&c.q.trim()&&typeof c.a==='string'&&c.a.trim()&&typeof c.done==='boolean'&&typeof c.tag==='string'))throw Error('invalid deck');
+  deck=s;
+ }
+}catch{canSave=false;warn('暂时无法读取卡片数据。本次可继续复习，页面关闭后更改可能无法保留。');}
+function save(){
+ if(!canSave)return;
+ try{localStorage.setItem(KEY,JSON.stringify(deck));}catch{warn('浏览器未能保存更改。可以继续本次复习，关闭页面可能丢失进度。');}
+}
+function active(){return deck.find(c=>!c.done);}
+function render(moveFocus=false){
+ const c=active(),n=deck.filter(x=>x.done).length;
+ $('total').textContent=deck.length;$('done').textContent=n;$('left').textContent=c?'还有 '+(deck.length-n)+' 张待复习':'这副卡已经全部复习完了';
+ $('bar').style.width=(n/deck.length*100)+'%';
+ $('tag').textContent=c?c.tag:'本轮完成';$('counter').textContent=c?'FLASHCARD':'COMPLETE';
+ $('question').textContent=c?c.q:'全部记住了！';
+ $('answer').textContent=(c&&visible)?c.a:'';
+ $('answerbox').hidden=!c||!visible;$('reveal').hidden=!c||visible;$('again').hidden=!c||!visible;$('learned').hidden=!c||!visible;$('restart').hidden=!!c;
+ if(moveFocus)$('question').focus();
+}
+$('reveal').onclick=()=>{if(!active())return;visible=true;$('message').textContent='';render();$('again').focus();};
+function grade(done){
+ const c=active();if(!c||!visible)return;
+ if(done)c.done=true;else{deck.splice(deck.indexOf(c),1);deck.push(c);}
+ visible=false;save();render(true);
+ $('message').textContent=done?'已标记为掌握。':(deck.filter(x=>!x.done).length===1?'只剩这张了，再试一次。':'这张卡片已放到待复习队列末尾。');
+}
+$('again').onclick=()=>grade(false);$('learned').onclick=()=>grade(true);
+function startOver(){deck.forEach(c=>c.done=false);visible=false;save();render(true);$('message').textContent='已开始新一轮复习。';}
+$('restart').onclick=startOver;$('reset').onclick=()=>$('confirm').showModal();
+$('yes').onclick=()=>{$('confirm').close();startOver();};$('no').onclick=()=>$('confirm').close();
+$('new').onclick=()=>{$('editor').showModal();$('front').focus();};$('cancel').onclick=()=>$('editor').close();
+for(const id of ['front','back'])$(id).addEventListener('input',()=>$(id).setCustomValidity(''));
+$('form').onsubmit=e=>{
+ e.preventDefault();const q=$('front').value.trim(),a=$('back').value.trim();
+ if(!q||!a){const target=$(q?'back':'front');target.setCustomValidity('请填写内容。');target.reportValidity();return;}
+ deck.push({q,a,tag:'我的卡片',done:false});save();$('form').reset();$('editor').close();render();$('message').textContent='已添加到待复习队列。';
+};
+render();
+</script>
+</body>
+</html>
